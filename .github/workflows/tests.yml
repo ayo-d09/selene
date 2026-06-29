@@ -10,6 +10,7 @@ on:
       - "pyproject.toml"
       - "poetry.lock"
       - ".github/workflows/tests.yml"
+      - "tools/nested-frames-local/**"
   pull_request:
     paths:
       - "selene/**"
@@ -18,6 +19,7 @@ on:
       - "pyproject.toml"
       - "poetry.lock"
       - ".github/workflows/tests.yml"
+      - "tools/nested-frames-local/**"
 
 jobs:
   regression:
@@ -38,6 +40,7 @@ jobs:
       DISPLAY: ":99"
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       TINYMCE_URL: http://127.0.0.1:8000/demo/tinymce
+      NESTED_FRAMES_URL: http://127.0.0.1:8001/index.html
 
     steps:
       - uses: actions/checkout@v6
@@ -67,6 +70,15 @@ jobs:
           curl -fsS http://127.0.0.1:8000/health
           curl -fsSL "${TINYMCE_URL}/" | grep -q 'An iFrame contains the TinyMCE WYSIWYG Editor'
 
+      - name: Start nested-frames local demo
+        run: |
+          python -m http.server 8001 --directory tools/nested-frames-local &
+
+      - name: Verify nested-frames local demo
+        run: |
+          sleep 1
+          curl -fsS http://127.0.0.1:8001/index.html
+   
       - name: Clean old coverage artifacts
         run: |
           rm -f .coverage .coverage.* coverage*.xml
